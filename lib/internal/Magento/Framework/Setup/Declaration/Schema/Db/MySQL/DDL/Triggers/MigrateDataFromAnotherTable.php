@@ -58,8 +58,12 @@ class MigrateDataFromAnotherTable implements DDLTriggerInterface
             $tableName = $table->getName();
             $oldTableName = $this->resourceConnection->getTableName($matches[1]);
             $adapter = $this->resourceConnection->getConnection($table->getResource());
-            $select = $adapter->select()->from($oldTableName);
-            $adapter->query($adapter->insertFromSelect($select, $tableName));
+            $columns = array_values(array_intersect(
+                array_keys($table->getColumns()),
+                array_keys($adapter->describeTable($oldTableName))
+            ));
+            $select = $adapter->select()->from($oldTableName, $columns);
+            $adapter->query($adapter->insertFromSelect($select, $tableName, $columns));
         };
     }
 }
